@@ -1,4 +1,4 @@
-import { demoAPI } from './demo.js'
+import { demoAPI } from './demo.js?v=2'
 import { I, badge, avatar, scenery } from './art.js'
 const $ = (s) => document.querySelector(s),
   esc = (x) =>
@@ -133,7 +133,7 @@ async function refresh(initial = false) {
 function drawTop() {
   const m = state.me,
     loc = state.villages.find((x) => x.id === v)
-  topbar.innerHTML = `<div class="wrap"><button class="brand" data-a="home"><img src="./logo.svg" alt="">揪里嗨</button><span class="divider"></span>
+  topbar.innerHTML = `<div class="wrap"><button class="brand" data-a="home"><img src="./brand.png" alt="揪里嗨"></button><span class="divider"></span>
  ${button('villages', I('pin', 18) + esc(loc.name) + I('down', 15), 'location')}
  <div class="spacer"></div>
  ${button('shareVillage', I('link', 19) + '分享里連結', 'toplink')}
@@ -149,7 +149,7 @@ function drawSide() {
  ${searching ? `<div class="search"><input type="search" id="filter" placeholder="搜尋聊天室名稱" value="${esc(query)}">${icon('search', 'close', '結束搜尋')}</div>` : ''}
  <nav>${[false, true].map((k) => button(k ? 'past' : 'current', (k ? '已封存' : '進行中') + '<span>' + state.rooms.filter((x) => x.closed === k).length + '</span>', k === closed ? 'active' : '')).join('')}</nav>
  <div class="rooms"></div>
- <footer>${button('orders', I('bag', 19) + '我的團購')}${m.chief ? button('members', I('people', 20) + '入里申請' + (state.pending?.length ? ' (' + state.pending.length + ')' : '')) : button('shareVillage', I('link', 18) + '分享里連結')}</footer>`
+ <footer>${m.chief ? button('members', I('people', 20) + '入里申請' + (state.pending?.length ? ' (' + state.pending.length + ')' : '')) : button('shareVillage', I('link', 18) + '分享里連結')}</footer>`
   drawList()
   $('.rooms').scrollTop = pos
   if (focus) {
@@ -231,7 +231,7 @@ function drawChat(old) {
       )
     return
   }
-  const body = `<div class="sky">${scenery()}<div class="board">${board(a)}</div><div class="messages">${messages(a)}</div></div>`
+  const body = `<div class="sky">${scenery()}<div class="board">${board(a)}</div><div class="messages" role="log" aria-label="聊天紀錄">${messages(a)}</div></div>`
   const bottom = a.closed
     ? `<div class="readonly">${I('archive')} ${stamp(a.ends)} 已封存，僅供閱讀</div>`
     : `<form id="compose">${icon('emoji', 'face', '選擇表情符號')}<textarea rows="1" placeholder="輸入訊息…" id="message" maxlength="1000" aria-label="輸入訊息">${esc(drafts.get(r) || '')}</textarea><button class="primary send" aria-label="送出訊息">${I('send', 22)}</button></form>`
@@ -282,6 +282,10 @@ function messages(a) {
       out += '<div class="date">' + (d === day(now()) ? '今天' : d) + '</div>'
       date = d
     }
+    if (x.event === 'order') {
+      out += `<div class="orderEvent">${I('bag', 17)}<strong>${esc(x.body)}</strong><time>${hm(x.sent)}</time></div>`
+      continue
+    }
     out += `<div class="msg ${x.mine ? 'mine' : ''}">${x.mine ? '' : avatar(x.face, x.name)}
  <div class="bubblewrap">${x.mine ? '' : '<div class="sender">' + esc(x.name) + (x.chief ? ' <b class="chief">里長</b>' : '') + '</div>'}
  <div class="line"><div class="bubble">${esc(x.body)}</div><time>${hm(x.sent)}</time></div></div></div>`
@@ -321,7 +325,7 @@ function detail() {
     qty = a.qty || 1
     html += `<h3>${a.total >= a.goal ? '已達標' : '團購進度'} · ${a.total} / ${a.goal} ${a.icon === 'berry' ? '盒' : '份'}</h3><p>單價 NT$ ${a.price} ・ 我的訂單 ${a.qty} ${a.icon === 'berry' ? '盒' : '份'}</p>`
     if (!a.closed)
-      html += `<div class="step">${icon('minus', 'minus', '減少數量')}<strong id="qty">${qty}</strong>${icon('plus', 'plus', '增加數量')}<span class="spacer"></span><b id="total">NT$ ${a.price * qty}</b></div>${button('order', a.qty ? '更新數量' : '確認跟團', 'primary wide')}${a.qty ? button('cancelOrder', '取消我的訂單', 'danger wide') : ''}`
+      html += `<div class="step">${icon('minus', 'minus', '減少數量')}<strong id="qty">${qty}</strong>${icon('plus', 'plus', '增加數量')}<span class="spacer"></span><b id="total">NT$ ${a.price * qty}</b></div><p class="orderHint">${I('chat', 16)}跟團、改單或取消時，聊天室會顯示你的名稱與訂單異動。</p>${button('order', a.qty ? '更新數量' : '確認跟團', 'primary wide')}${a.qty ? button('cancelOrder', '取消我的訂單', 'danger wide') : ''}`
     if (a.orders)
       html += `<details><summary>里長查看明細（${a.orders.length} 人，共 NT$ ${a.price * a.total}）</summary>${a.orders.map((o) => '<p>' + esc(o.name) + ' × ' + o.qty + '</p>').join('')}</details>`
   }
@@ -431,7 +435,6 @@ async function click(a, x) {
               esc(m.name) +
               '</h3>' +
               item('villages', 'pin', '切換里別') +
-              item('orders', 'bag', '我的團購') +
               item('shareVillage', 'link', '分享里連結'),
       )
     case 'user':
@@ -442,26 +445,6 @@ async function click(a, x) {
       previous = ''
       chat.innerHTML = side.innerHTML = ''
       return refresh()
-    case 'orders':
-      return sheet(
-        '我的團購',
-        state.rooms
-          .filter((o) => o.qty)
-          .map((o) =>
-            item(
-              'room',
-              'bag',
-              esc(o.title) +
-                ' × ' +
-                o.qty +
-                ' ・ NT$ ' +
-                o.qty * o.price +
-                (o.closed ? '（已封存）' : ''),
-              o.id,
-            ),
-          )
-          .join('') || '<p>你在這個里還沒有團購訂單。</p>',
-      )
     case 'members':
       return members()
     case 'accept':
@@ -513,11 +496,9 @@ async function click(a, x) {
       return
     case 'cancelOrder':
     case 'order':
-      return update(
-        'order',
-        { qty: a === 'order' ? qty : 0 },
-        a === 'order' ? '團購數量已更新' : '已取消訂單',
-      )
+      await update('order', { qty: a === 'order' ? qty : 0 })
+      if ($('.messages')) $('.messages').scrollTop = $('.messages').scrollHeight
+      return
     case 'vote':
       return update('vote', { vote: Number(x) }, '已投給「' + A.options[x].name + '」')
     case 'older':

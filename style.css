@@ -1,13 +1,20 @@
 :root {
   --ink: #1c3552;
   --muted: #687d94;
-  --blue: #2166b4;
+  --blue: #2f60a2;
+  --cream: #fef4e3;
   --line: #e5ebf1;
-  --orange: #f88316;
+  --orange: #f28d00;
   --pale: #edf6ff;
-  font-family: -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+  font-family:
+    'Roboto Flex',
+    -apple-system,
+    BlinkMacSystemFont,
+    'PingFang TC',
+    'Microsoft JhengHei',
+    sans-serif;
   color: var(--ink);
-  background: #f2f6fa;
+  background: #fef4e3;
   font-size: 16px;
 }
 * {
@@ -103,8 +110,33 @@ footer,
   flex: 1;
 }
 header {
-  background: white;
-  border-bottom: 1px solid var(--line);
+  background: var(--blue);
+  color: white;
+  box-shadow: 0 2px 7px #2f405120;
+  z-index: 1;
+}
+header button:hover {
+  background: #ffffff22;
+}
+header .chief {
+  color: var(--blue);
+  background: #fff;
+  border-radius: 18px;
+}
+header .profile {
+  border-radius: 24px;
+}
+header .toplink {
+  border: 1px solid #ffffffa3;
+  border-radius: 28px;
+  padding: 8px 16px;
+}
+h1,
+.roomtitle h2,
+.sheethead h2,
+.card strong,
+footer button {
+  color: var(--blue);
 }
 .wrap,
 main {
@@ -112,7 +144,7 @@ main {
   margin: auto;
 }
 .wrap {
-  height: 76px;
+  height: 66px;
 }
 .brand {
   font-size: 25px;
@@ -122,12 +154,12 @@ main {
   gap: 8px;
 }
 .brand img {
-  width: 44px;
+  width: 184px;
 }
 .divider {
   height: 24px;
   width: 1px;
-  background: #dce4ed;
+  background: #ffffff65;
   margin: 0 19px 0 24px;
 }
 .location,
@@ -138,7 +170,7 @@ main {
 }
 .location svg:first-child,
 .toplink {
-  color: var(--blue);
+  color: white;
 }
 .toplink {
   margin-right: 22px;
@@ -195,7 +227,7 @@ aside,
   min-height: 0;
   overflow: hidden;
   background: white;
-  border: 1px solid #dfe7ef;
+  border: 1px solid #ebdfcd;
   border-radius: 22px;
   box-shadow: 0 3px 12px #23426106;
 }
@@ -211,7 +243,7 @@ aside,
 }
 .primary,
 .cta {
-  border-radius: 12px;
+  border-radius: 28px;
   background: var(--blue);
   color: white;
   min-height: 44px;
@@ -219,6 +251,15 @@ aside,
 }
 .primary:hover {
   background: #16569f;
+}
+.small,
+.primary.wide {
+  background: var(--orange);
+  font-weight: 700;
+}
+.small:hover,
+.primary.wide:hover {
+  background: #d47700;
 }
 .small {
   font-size: 14px;
@@ -299,7 +340,8 @@ nav .active:after {
   display: none;
 }
 .room.selected {
-  background: #eaf4ff;
+  background: #fff4dc;
+  box-shadow: inset 0 0 0 1px #ffda9d;
 }
 .room.selected strong {
   color: #155ca9;
@@ -378,7 +420,7 @@ time {
 }
 .tag.buy {
   color: #b65208;
-  background: #ffebd7;
+  background: #ffe5bf;
 }
 .tag.poll {
   color: #147856;
@@ -394,10 +436,7 @@ footer button {
   color: #48647e;
   font-size: 14px;
 }
-footer button + button {
-  border-left: 1px solid var(--line);
-  border-radius: 0;
-}
+
 .roomhead {
   min-height: 85px;
   padding: 14px 24px;
@@ -410,6 +449,7 @@ footer button + button {
   gap: 6px;
 }
 .invite {
+  border-radius: 28px;
   border: 1px solid #cbdff6;
   color: var(--blue);
   padding: 8px 14px;
@@ -422,13 +462,27 @@ footer button + button {
   isolation: isolate;
   display: flex;
   flex-direction: column;
-  background: linear-gradient(#e8f4ff, #eaf4ff 55%, #e2f2ff);
+  background: var(--cream);
+}
+.sky::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: 111px;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 97% 30%, #ffffff42 0 8px, transparent 9px),
+    radial-gradient(circle at 3% 64%, #ffffff4d 0 6px, transparent 7px),
+    radial-gradient(90% 134% at 13% 151%, #ffb84e 0 77%, transparent 77.6%),
+    radial-gradient(80% 135% at 104% 139%, #ffb84e 0 61%, transparent 61.5%), #ff9d1a;
+  clip-path: polygon(0 0, 100% 0, 100% 78%, 0 100%);
 }
 .scenery {
   position: absolute;
   width: 100%;
   bottom: 0;
-  opacity: 0.39;
+  opacity: 0.32;
   z-index: -1;
   pointer-events: none;
 }
@@ -493,18 +547,55 @@ footer button + button {
   display: block;
   height: 100%;
   border-radius: 10px;
-  background: linear-gradient(90deg, #ffae33, #ff8422);
+  background: linear-gradient(90deg, #ffb94e, var(--orange));
 }
 .cta {
   margin-left: 12px;
   gap: 4px;
 }
 .buy .cta {
-  background: #ef7811;
+  background: var(--orange);
   box-shadow: 0 3px 6px #f37d1726;
 }
 .buy .cta:hover {
   background: #de6604;
+}
+.orderHint {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  font-size: 14px;
+  color: #586a7e;
+}
+.orderHint svg {
+  margin-top: 4px;
+  color: var(--blue);
+}
+.orderEvent {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: fit-content;
+  max-width: 96%;
+  padding: 9px 15px;
+  margin: 16px auto;
+  border: 1px solid #f6c577;
+  background: #fffaf0;
+  border-radius: 22px;
+  font-size: 14px;
+  color: #884508;
+  box-shadow: 0 2px 4px #8152140d;
+  line-height: 1.5;
+}
+.orderEvent strong {
+  overflow-wrap: anywhere;
+}
+.orderEvent svg {
+  color: #dd7c00;
+}
+.orderEvent time {
+  font-size: 11px;
+  color: #826245;
 }
 .messages {
   padding: 2px 24px 12px;
@@ -513,7 +604,7 @@ footer button + button {
 .date,
 .older {
   border-radius: 30px;
-  background: #cfdfeeaa;
+  background: #f1e1c5;
   font-size: 12px;
   padding: 4px 13px;
   font-weight: 500;
@@ -561,7 +652,7 @@ footer button + button {
   color: #1e354b;
 }
 .mine .bubble {
-  background: #276cbb;
+  background: var(--blue);
   color: white;
   border-radius: 17px 4px 17px 17px;
 }
@@ -907,7 +998,7 @@ summary {
     gap: 4px;
   }
   .brand img {
-    width: 36px;
+    width: clamp(99px, 33vw, 154px);
   }
   .divider {
     margin: 0 7px 0 11px;
@@ -966,11 +1057,28 @@ summary {
     display: inline-flex;
   }
   .roomhead {
+    background: var(--blue);
+    color: white;
+    border: 0;
     min-height: 69px;
     padding: 10px 10px 10px 4px;
   }
   .roomhead h2 {
+    color: white;
     font-size: 18px;
+  }
+  .roomhead .icon,
+  .roomhead .sub {
+    color: white;
+  }
+  .roomhead .icon:hover {
+    background: #ffffff26;
+  }
+  .roomhead .invite {
+    background: white;
+    color: var(--blue);
+    border: 0;
+    padding: 8px 12px;
   }
   .roomhead .icon {
     width: 34px;
@@ -986,6 +1094,9 @@ summary {
   }
   .card .badge {
     display: grid;
+  }
+  .sky::before {
+    height: 83px;
   }
   .board {
     padding: 12px 12px 0;
@@ -1102,7 +1213,7 @@ summary {
   }
 }
 .demoNote {
-  background: #e4f2ff;
+  background: #ffedca;
   color: #235687;
   text-align: center;
   font-size: 12px;

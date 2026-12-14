@@ -367,7 +367,21 @@ async function execute(path, u, b) {
   }
   const entry = (room.entries[u] ??= { qty: 0 })
   if (path === 'send') room.messages.push({ id: ++db.seq, u, body: b.body.trim(), sent: now })
-  if (path === 'order') entry.qty = b.qty
+  if (path === 'order') {
+    check(room.kind === 'buy' && Number.isInteger(b.qty) && b.qty >= 0 && b.qty <= 99, '數量限 0 至 99')
+    if (entry.qty !== b.qty) {
+      const unit = room.icon === 'berry' ? '盒' : '份'
+      const action =
+        b.qty === 0
+          ? '已取消跟團'
+          : entry.qty
+            ? `將跟團數量改為 ${b.qty} ${unit}`
+            : `已跟團 ${b.qty} ${unit}`
+      const message = `${users[u].name} ${action}`
+      entry.qty = b.qty
+      room.messages.push({ id: ++db.seq, u, event: 'order', body: message, sent: now })
+    }
+  }
   if (path === 'vote') entry.vote = b.vote
   save(db)
   return {}

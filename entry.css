@@ -1,0 +1,662 @@
+/* Official account simulator, outside the scaled LIFF preview. */
+#viewport > [hidden],
+#oaMenu[hidden],
+#menuBack[hidden] {
+  display: none !important;
+}
+#menuBack {
+  position: absolute;
+  right: max(2.5%, calc((100% - 1256px) / 2));
+  font-size: 14px;
+  padding: 7px 10px;
+  color: var(--blue);
+  border-radius: 30px;
+  background: #edf4fe;
+}
+#menuBack:hover {
+  background: #dcecff;
+}
+@media (max-width: 530px) {
+  .viewbar:has(#menuBack:not([hidden])) {
+    justify-content: space-between;
+    gap: 4px;
+  }
+  .viewbar:has(#menuBack:not([hidden])) .demoNote {
+    display: none;
+  }
+  #menuBack {
+    position: static;
+    order: -1;
+    font-size: 13px;
+    gap: 3px;
+    padding: 7px;
+  }
+}
+@media (max-width: 360px) {
+  .viewbar .switch button {
+    padding: 0 8px;
+  }
+  .viewbar .switch svg {
+    width: 15px;
+  }
+}
+body.showEntry #viewport {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  grid-template-rows: minmax(0, 1fr);
+  background:
+    radial-gradient(#bdd0e794 1px, transparent 1.2px) center/24px 24px,
+    #f0f5fa;
+}
+#lineEntry {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.oaPhone {
+  --sea: #215c9a;
+  --sun: #fa830a;
+  --night: #121212;
+  container: oa / size;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: var(--night);
+  color: white;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  isolation: isolate;
+}
+.oaPhone button {
+  border-radius: 0;
+  color: inherit;
+}
+.oaPhone button:focus-visible {
+  outline-offset: -3px;
+}
+.oaPhone button:hover {
+  background-color: #ffffff12;
+}
+.oaStatus {
+  display: none;
+}
+@media (min-width: 540px) {
+  body.showEntry #viewport {
+    padding: 20px 0;
+  }
+  .oaPhone {
+    width: min(440px, max(354px, 49dvh));
+    max-height: 900px;
+    border: 10px solid #121b2b;
+    border-radius: 48px;
+    box-shadow:
+      0 0 0 2px #03080e,
+      0 0 0 4px #536276,
+      0 14px 42px #16254338;
+  }
+  body[data-mode='phone'] .oaPhone {
+    max-width: 414px;
+  }
+  .oaPhone:after {
+    content: '';
+    width: 32%;
+    height: 4px;
+    border-radius: 2px;
+    margin: 6px auto 9px;
+    background: #747474;
+    flex: none;
+  }
+  .oaStatus {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 7% 0;
+    font-size: 14px;
+    flex: none;
+  }
+  .oaStatus i {
+    width: 27%;
+    height: 24px;
+    border-radius: 18px;
+    background: black;
+    position: absolute;
+    left: 36.5%;
+  }
+}
+.oaTop {
+  display: flex;
+  align-items: center;
+  gap: 3cqw;
+  padding: 2.8cqw 3cqw 2.8cqw 4cqw;
+  flex: none;
+}
+.oaTop span,
+.oaTop strong {
+  display: flex;
+  align-items: center;
+  font-size: clamp(16px, 4.6cqw, 20px);
+}
+.oaTop strong {
+  gap: 5px;
+  font-weight: 800;
+}
+.oaTop div {
+  margin-right: auto;
+}
+.oaTop small {
+  color: #aaa;
+  display: block;
+  font-size: clamp(11px, 3cqw, 13px);
+  margin-top: 2px;
+}
+.oaTop button {
+  border-radius: 8px;
+  padding: 5px;
+}
+.oaFeed {
+  background: #1c1c1c;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: none;
+  display: flex;
+  flex-direction: column-reverse;
+  padding: 2cqw 0 0 3.2cqw;
+}
+.oaHistory {
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  gap: min(3.2cqw, 1.5cqh);
+}
+.oaDate {
+  margin: 0 auto;
+  padding: 4px 13px;
+  border-radius: 30px;
+  background: #0c0c0c;
+  color: #ccc;
+  font-size: 12px;
+}
+.oaMessage {
+  display: flex;
+  gap: 2.3cqw;
+  align-items: flex-start;
+}
+.oaAvatar {
+  display: grid;
+  place-items: center;
+  width: 9cqw;
+  aspect-ratio: 1;
+  border-radius: 100%;
+  font-size: 2.47cqw;
+  font-weight: 900;
+  background: var(--sun);
+  flex: none;
+}
+.oaMessage > span:nth-child(2) {
+  background: #363636;
+  padding: 2.2cqw 3cqw;
+  font-size: clamp(13px, 3.65cqw, 16px);
+  line-height: 1.45;
+  max-width: 67%;
+  border-radius: 5px 17px 17px;
+}
+.oaMessage small,
+.oaPager small {
+  color: #ababab;
+  font-size: 11px;
+  align-self: flex-end;
+}
+.oaSlides {
+  display: flex;
+  gap: 2.5cqw;
+  overflow-x: auto;
+  scrollbar-width: none;
+  scroll-snap-type: x mandatory;
+  padding-right: 13.5cqw;
+  scroll-behavior: smooth;
+  position: relative;
+}
+.oaPhone .oaPaper {
+  background:
+    radial-gradient(#ecdcc4 0.65px, transparent 0.9px) center / 11px 11px,
+    #fdf5e2;
+  color: #193f70;
+}
+.oaCard {
+  overflow: hidden;
+  flex: 0 0 72cqw;
+  border-radius: 4cqw;
+  border: 1px solid #ffffff99;
+  scroll-snap-align: start;
+}
+.oaAwning {
+  display: block;
+  width: 100%;
+  height: 6.2cqw;
+  background: linear-gradient(90deg, var(--sea) 50%, white 50%) top left/ 9.524% 100%;
+  mask:
+    linear-gradient(#000 0 0) top / 100% calc(100% - 2.35cqw) no-repeat,
+    radial-gradient(ellipse 50% 50% at 50% 50%, #000 97%, transparent 101%) bottom left / 4.762% 4.7cqw
+      repeat-x;
+}
+.oaCard .oaAwning {
+  background-size: 13.3333% 100%;
+  mask-size:
+    100% calc(100% - 2.35cqw),
+    6.66667% 4.7cqw;
+}
+.oaLabel {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1cqw 2.5cqw;
+  color: white;
+  background: #ee882c;
+  border-radius: 30px;
+  font-size: 3cqw;
+  font-weight: 800;
+  line-height: 1.25;
+}
+.oaCard > .oaLabel {
+  margin: 3cqw 0 0 4cqw;
+}
+.oaLesson {
+  display: flex;
+  align-items: center;
+  gap: 3cqw;
+  padding: 2.5cqw 3.5cqw 3.5cqw;
+}
+.oaLesson > div:last-child {
+  flex: 1;
+}
+.oaLesson strong {
+  display: block;
+  font-size: 5cqw;
+  font-weight: 900;
+  line-height: 1.3;
+  margin: 1.4cqw 0 2cqw;
+  color: #1f528b;
+}
+.oaLesson > div:last-child > div {
+  background: #f5d45f;
+  color: #192e48;
+  border-radius: 5px;
+  padding: 1.6cqw;
+  font-size: 3.3cqw;
+  font-weight: 800;
+  line-height: 1.42;
+}
+.miniPhone {
+  width: 20cqw;
+  padding: 1.2cqw;
+  background: white;
+  border: 2px solid #182c46;
+  border-radius: 3.2cqw;
+  box-shadow: 0 3px 6px #493f2930;
+}
+.miniPhone:before,
+.miniPhone:after {
+  content: '';
+  display: block;
+  background: #182c46;
+  margin: 0 auto 1cqw;
+  width: 50%;
+  height: 1cqw;
+  border-radius: 10px;
+}
+.miniPhone:after {
+  background: #e1eaf4;
+  margin: 1cqw auto 0;
+}
+.miniPhone > div {
+  height: 26cqw;
+  background: #e4f3ff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-evenly;
+  border-radius: 5px;
+}
+.miniPhone img {
+  width: 75%;
+}
+.miniTiles {
+  display: flex;
+  gap: 1cqw;
+  padding: 2cqw 1cqw;
+  background: white;
+  width: 95%;
+  border-radius: 4px;
+}
+.miniTiles i {
+  border-radius: 50%;
+  width: 33%;
+  aspect-ratio: 1;
+  background: var(--sun);
+}
+.miniTiles i:nth-child(2) {
+  background: var(--sea);
+}
+.miniTiles i:last-child {
+  background: #ffb324;
+  box-shadow: 0 0 0 2px #ffc24755;
+}
+.miniPhone span {
+  width: 90%;
+  display: flex;
+  align-items: center;
+  gap: 1cqw;
+  background: white;
+  border-radius: 3px;
+  padding: 1cqw;
+}
+.miniPhone span:after {
+  content: '';
+  background: #82adde;
+  width: 50%;
+  height: 3px;
+}
+.miniPhone b {
+  background: #ff9425;
+  border-radius: 9px;
+  padding: 0 2cqw;
+  color: white;
+}
+.oaFootnote {
+  font-weight: bold;
+  text-align: center;
+  color: white;
+  padding: 2.35cqw 0;
+  background: #28649f;
+  font-size: 3.3cqw;
+}
+.oaPager {
+  display: flex;
+  position: relative;
+  justify-content: center;
+  align-items: center;
+  padding: 0 3cqw 2cqw 0;
+  margin-top: -1.4cqw;
+}
+.oaPager small {
+  position: absolute;
+  right: 4cqw;
+  align-self: center;
+}
+.oaPager button {
+  width: 23px;
+  height: 23px;
+  border-radius: 20px;
+}
+.oaPager button:before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  background: #666;
+  border-radius: 20px;
+}
+.oaPager button[aria-pressed='true']:before {
+  width: 14px;
+  background: white;
+}
+#oaMenu {
+  flex: none;
+}
+.oaTabs {
+  display: flex;
+  background: var(--sea);
+  border-top: 1px solid #ffffff8c;
+}
+.oaTabs button {
+  flex: 1;
+  min-height: 10cqw;
+  font-size: 3.9cqw;
+  font-weight: 800;
+}
+.oaTabs button + button {
+  border-left: 1px solid #ffffff50;
+}
+.oaTabs button[aria-pressed='true'] {
+  background: var(--sun);
+}
+.oaPhone .oaHero {
+  position: relative;
+  display: block;
+  isolation: isolate;
+  width: 100%;
+  text-align: left;
+  height: 36cqw;
+  overflow: hidden;
+}
+.oaHero .oaAwning {
+  position: absolute;
+  top: 0;
+  height: 4.8cqw;
+}
+.oaHero .scenery {
+  opacity: 0.55;
+  z-index: -1;
+  right: -30%;
+  width: 105%;
+}
+.oaFriends {
+  position: absolute;
+  width: 39%;
+  right: 5%;
+  bottom: 8%;
+  filter: drop-shadow(0 3px 2px #904e152d);
+  transform: rotate(-5deg);
+  transition: transform 0.2s;
+}
+.oaHero:hover .oaFriends {
+  transform: rotate(1deg) translateY(-2px);
+}
+.oaTitle {
+  position: absolute;
+  left: 5%;
+  top: 21%;
+  font-size: 4cqw;
+  color: #de6c00;
+  font-weight: 900;
+  line-height: 1.25;
+}
+.oaTitle strong {
+  display: block;
+  font-size: 5.9cqw;
+  color: #174778;
+  margin: 0.5cqw 0 2.2cqw;
+}
+.oaTitle .oaLabel {
+  font-size: 3.2cqw;
+  padding: 1.2cqw 2.9cqw;
+  background: linear-gradient(95deg, #f99529, #e16c00);
+  gap: 1cqw;
+}
+.oaTiles {
+  display: flex;
+  gap: 2.5cqw;
+  background: #e9e9e9;
+  padding: 3cqw;
+}
+.oaPhone .oaTiles button {
+  flex: 1;
+  position: relative;
+  flex-direction: column;
+  height: 25cqw;
+  gap: 1.9cqw;
+  background: white;
+  color: #163961;
+  font-size: 3.8cqw;
+  font-weight: 800;
+  border-radius: 3.5cqw;
+  box-shadow: 0 1px 3px #0001;
+  border: 2px solid transparent;
+}
+.oaTiles button:last-child {
+  border-color: #ffb87f;
+}
+.oaTiles button:hover {
+  border-color: var(--sun);
+  background: #fffaf0;
+}
+.oaTiles span {
+  display: grid;
+  place-items: center;
+  background: var(--sun);
+  color: white;
+  width: 12cqw;
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+.oaTiles span svg {
+  width: 6.6cqw;
+  height: 6.6cqw;
+}
+.oaTiles button:nth-child(2) span {
+  background: var(--sea);
+}
+.oaTiles button:last-child span {
+  background: linear-gradient(140deg, #ffca0d, #ff8603);
+}
+.oaTiles small {
+  position: absolute;
+  right: -1.5cqw;
+  top: -2.55cqw;
+  background: #02ba5a;
+  color: white;
+  border-radius: 19px;
+  font-weight: 800;
+  font-size: 2.65cqw;
+  padding: 0.65cqw 1.65cqw;
+  box-shadow: 0 2px 3px #07321c2e;
+}
+.oaPhone .oaToggle {
+  flex: none;
+  height: calc(11cqw + env(safe-area-inset-bottom));
+  padding-bottom: env(safe-area-inset-bottom);
+  font-size: 3.65cqw;
+  color: #ddd;
+  position: relative;
+  gap: 4px;
+}
+.oaToggle svg:first-child {
+  position: absolute;
+  left: 5%;
+  color: #aaa;
+}
+.oaToggle[aria-expanded='false'] svg:last-child {
+  transform: rotate(180deg);
+}
+@container oa (aspect-ratio > 0.46) {
+  .oaDate {
+    display: none;
+  }
+
+  .oaHistory {
+    gap: 2.5cqw;
+  }
+}
+@container oa (aspect-ratio > 0.50) {
+  .oaFeed:has(+ #oaMenu:not([hidden])) .oaMessage:has(small) {
+    display: none;
+  }
+}
+@container oa (aspect-ratio > 0.523) {
+  .oaHero.oaPaper {
+    height: 29cqw;
+  }
+  .oaTitle {
+    top: 21%;
+    font-size: 3.5cqw;
+  }
+  .oaTitle strong {
+    font-size: 5.2cqw;
+    margin-bottom: 1cqw;
+  }
+  .oaFriends {
+    width: 32%;
+    right: 7%;
+    bottom: 6%;
+  }
+  .oaPhone .oaTiles button {
+    height: 21cqw;
+    gap: 1cqw;
+  }
+  .oaTiles span {
+    width: 10cqw;
+  }
+}
+@container oa (aspect-ratio > 0.547) {
+  .oaStatus {
+    display: none;
+  }
+}
+@container oa (aspect-ratio > 0.56) {
+  .oaCard > .oaLabel {
+    display: none;
+  }
+  .oaLesson {
+    padding: 2cqw 4cqw;
+  }
+  .oaLesson strong {
+    font-size: 4.5cqw;
+    margin: 1cqw 0;
+  }
+  .miniPhone > div {
+    height: 22cqw;
+  }
+  .oaFootnote {
+    padding: 1.5cqw 0;
+  }
+}
+@container oa (0.56 < aspect-ratio < 0.616) {
+  .oaCard > .oaLabel {
+    display: inline-flex;
+    margin-top: 1.8cqw;
+  }
+}
+@container oa (aspect-ratio > 0.64) {
+  .oaPhone .oaToggle {
+    height: calc(38px + env(safe-area-inset-bottom));
+  }
+  .oaTop {
+    padding-block: 6px;
+  }
+  .oaFeed:has(+ #oaMenu:not([hidden])) .oaFootnote {
+    display: none;
+  }
+  .oaPager {
+    padding-bottom: 0;
+  }
+}
+@container oa (aspect-ratio > 0.73) {
+  .oaFeed:has(+ #oaMenu:not([hidden])) {
+    display: none;
+  }
+  #oaMenu {
+    margin-top: auto;
+  }
+}
+@media (max-height: 480px) {
+  .oaPhone {
+    overflow-y: auto;
+    justify-content: flex-start;
+    scrollbar-width: none;
+    max-width: 390px;
+    border-radius: 15px;
+  }
+  .oaTop {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .oaSlides {
+    scroll-behavior: auto;
+  }
+}

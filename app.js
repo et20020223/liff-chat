@@ -113,10 +113,11 @@ function go(id, push = true) {
   route(push)
   return refresh()
 }
-function village(id) {
+function village(id, room = '') {
   modal.close()
   v = id
-  r = ''
+  r = room
+  limit = 60
   query = ''
   closed = false
   searching = false
@@ -128,6 +129,7 @@ function village(id) {
   return refresh(true)
 }
 async function refresh(initial = false) {
+  if (!$('#lineEntry').hidden) return
   const n = ++tick
   let next = await api('state', { limit })
   if (n !== tick) return
@@ -667,24 +669,58 @@ document.addEventListener('submit', (e) => {
     .catch(fail)
     .finally(() => delete f.dataset.busy)
 })
+function showEntry(visible) {
+  document.body.classList.toggle('showEntry', visible)
+  $('#lineEntry').hidden = !visible
+  $('#layout').hidden = visible
+  $('#menuBack').hidden = visible || !config.demo
+  if (visible) {
+    // Ignore any pending state response while the official account is visible.
+    tick++
+    state = null
+    previous = ''
+    document.body.classList.remove('pending')
+    $('#toast').classList.remove('show')
+  }
+  fitLayout()
+}
+async function setupEntry() {
+  const { mountEntry } = await import('./entry.js?v=1')
+  mountEntry($('#lineEntry'), (room) => {
+    showEntry(false)
+    village('happy', room).catch(fail)
+  })
+  const back = $('#menuBack')
+  back.innerHTML = I('back', 16) + '圖文選單'
+  back.addEventListener('click', () => {
+    v = r = invite = ''
+    route(true)
+    showEntry(true)
+  })
+}
 function readRoute() {
   const params = new URLSearchParams(location.search)
   v = params.get('v') || ''
   r = params.get('r') || ''
   invite = params.get('invite') || ''
+  showEntry(config.demo && !v && !r && !invite)
 }
 window.addEventListener('popstate', () => {
+  if (!config) return
   modal.close()
+  const fromEntry = !$('#lineEntry').hidden
   readRoute()
   previous = ''
   query = ''
-  refresh().catch(fail)
+  searching = closed = false
+  refresh(fromEntry).catch(fail)
 })
 async function boot() {
   config = await api('config')
   auth = new URLSearchParams(location.search).has('invite')
     ? 'lin'
     : sessionStorage.liffChatPersona || 'chief'
+  if (config.demo) await setupEntry()
   readRoute()
   await refresh(true)
   setInterval(async () => {

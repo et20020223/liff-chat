@@ -7,10 +7,12 @@
     <title>揪里嗨｜里長聊天室</title>
     <link rel="icon" href="./logo.svg" />
     <link rel="stylesheet" href="./style.css?v=3" />
+    <link rel="stylesheet" href="./entry.css?v=1" />
   </head>
   <body>
     <div class="viewbar">
       <div class="demoNote"><b>互動示範</b><span>資料僅存此瀏覽器，請勿輸入個資</span></div>
+      <button type="button" id="menuBack" hidden>圖文選單</button>
       <div class="switch" role="group" aria-label="顯示模式">
         <button type="button" data-layout="phone" aria-pressed="false">
           <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -27,6 +29,7 @@
       </div>
     </div>
     <div id="viewport">
+      <section id="lineEntry" aria-label="LINE 官方帳號模擬" hidden></section>
       <div id="layout">
         <header id="top"></header>
         <main>
@@ -37,6 +40,6 @@
     </div>
     <dialog id="modal"></dialog>
     <div id="toast" role="status"></div>
-    <script type="module" src="./app.js?v=3"></script>
+    <script type="module" src="./app.js?v=4"></script>
   </body>
 </html>

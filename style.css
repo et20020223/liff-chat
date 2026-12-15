@@ -937,7 +937,7 @@ summary {
 #toast.show {
   opacity: 1;
 }
-@media (max-width: 1050px) {
+@container app (max-width: 1050px) {
   main {
     gap: 12px;
     grid-template-columns: 325px minmax(0, 1fr);
@@ -972,7 +972,7 @@ summary {
     padding: 0 16px 12px;
   }
 }
-@media (max-width: 900px) {
+@container app (max-width: 900px) {
   .card .badge {
     display: none;
   }
@@ -981,10 +981,7 @@ summary {
     gap: 6px;
   }
 }
-@media (max-width: 760px) {
-  body {
-    background: white;
-  }
+@container app (max-width: 760px) {
   .wrap,
   main {
     width: 100%;
@@ -998,7 +995,7 @@ summary {
     gap: 4px;
   }
   .brand img {
-    width: clamp(99px, 33vw, 154px);
+    width: clamp(99px, 33cqw, 154px);
   }
   .divider {
     margin: 0 7px 0 11px;
@@ -1165,18 +1162,12 @@ summary {
   .readonly {
     padding-bottom: calc(10px + env(safe-area-inset-bottom));
   }
-  dialog {
-    width: 100%;
-    max-width: 100%;
-    max-height: 93dvh;
-    border-radius: 22px 22px 0 0;
-    margin: auto 0 0;
-  }
+
   .sheetbody {
     padding: 12px 20px calc(22px + env(safe-area-inset-bottom));
   }
 }
-@media (max-width: 475px) {
+@container app (max-width: 475px) {
   .card .badge {
     display: none;
   }
@@ -1190,7 +1181,7 @@ summary {
     display: none;
   }
 }
-@media (max-width: 365px) {
+@container app (max-width: 365px) {
   .profile .chief {
     display: none;
   }
@@ -1212,12 +1203,139 @@ summary {
     margin: 0 3px;
   }
 }
-.demoNote {
-  background: #ffedca;
-  color: #235687;
-  text-align: center;
-  font-size: 12px;
-  line-height: 1.5;
-  padding: 4px 6px;
+
+/* The app is a single live view. The switch changes its layout without a reload. */
+.viewbar {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  padding: 7px 14px;
   flex: none;
+  background: #fff;
+  box-shadow: 0 1px 0 #152e5014;
+}
+.demoNote {
+  position: absolute;
+  left: max(2.5%, calc((100% - 1256px) / 2));
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #5e6c7d;
+  font-size: 13px;
+}
+.demoNote b {
+  color: #a05800;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.demoNote b:before {
+  content: '';
+  height: 7px;
+  width: 7px;
+  background: var(--orange);
+  border-radius: 50%;
+}
+.switch {
+  display: flex;
+  gap: 3px;
+  background: #edf2f8;
+  border-radius: 999px;
+  padding: 3px;
+}
+.switch button {
+  height: 34px;
+  padding: 0 16px;
+  border-radius: 999px;
+  color: #48617e;
+  font-size: 14px;
+  gap: 6px;
+}
+.switch svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+}
+.switch button[aria-pressed='true'] {
+  color: white;
+  background: var(--blue);
+  box-shadow: 0 2px 4px #1835531e;
+}
+.switch button:hover:not([aria-pressed='true']) {
+  background: #dfe9f4;
+}
+#viewport {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  position: relative;
+}
+#layout {
+  container: app / inline-size;
+  display: flex;
+  flex-direction: column;
+  background: var(--cream);
+  width: calc(100% / var(--fit, 1));
+  height: calc(100% / var(--fit, 1));
+  transform-origin: top left;
+  transform: scale(var(--fit, 1));
+}
+body[data-mode='phone'] #layout {
+  background: white;
+}
+body[data-mode='phone'] dialog {
+  width: min(100%, 414px);
+  max-width: 100%;
+  margin: auto auto 0;
+  border-radius: 22px 22px 0 0;
+  max-height: calc(100dvh - 56px);
+}
+@media (min-width: 761px) {
+  body[data-mode='phone'] #viewport {
+    display: grid;
+    place-items: center;
+    background: radial-gradient(ellipse at top, #fff9ef, #fef1db);
+    padding: 15px;
+  }
+  body[data-mode='phone'] #layout {
+    width: 414px;
+    min-height: 0;
+    height: 100%;
+    max-height: 880px;
+    border-radius: 26px;
+    overflow: hidden;
+    box-shadow:
+      0 12px 38px #47391622,
+      0 0 0 1px #f1dfc5;
+  }
+  body[data-mode='phone'] dialog {
+    margin-bottom: max(15px, calc((100dvh - 54px - 880px) / 2));
+    border-radius: 22px;
+    max-height: min(860px, calc(100dvh - 84px));
+  }
+}
+@media (max-width: 950px) {
+  .demoNote span {
+    display: none;
+  }
+}
+@media (max-width: 450px) {
+  .viewbar:has(.demoNote) {
+    justify-content: space-between;
+  }
+  .demoNote {
+    position: static;
+  }
+  .viewbar {
+    padding: 6px 12px;
+  }
+  .switch button {
+    padding: 0 12px;
+  }
 }

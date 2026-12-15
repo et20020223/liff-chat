@@ -10,7 +10,37 @@ const side = $('#side'),
   chat = $('#chat'),
   modal = $('#modal'),
   topbar = $('#top')
-const mobile = matchMedia('(max-width: 760px)')
+const narrow = matchMedia('(max-width: 760px)')
+const viewKey = 'joleehi.chat.display'
+let preferred = sessionStorage.getItem(viewKey)
+function isPhone() {
+  return preferred ? preferred === 'phone' : narrow.matches
+}
+function fitLayout() {
+  const phone = isPhone()
+  const list = $('.messages')
+  const atEnd = list && list.scrollHeight - list.clientHeight - list.scrollTop < 64
+  document.body.dataset.mode = phone ? 'phone' : 'desktop'
+  for (const b of document.querySelectorAll('[data-layout]')) {
+    b.setAttribute('aria-pressed', String(b.dataset.layout === document.body.dataset.mode))
+  }
+  // Keep the switch full size even when previewing two columns on a small screen.
+  const scale = phone ? 1 : Math.min(1, $('#viewport').clientWidth / 820)
+  $('#layout').style.setProperty('--fit', String(scale))
+  if (atEnd) list.scrollTop = list.scrollHeight
+}
+document.querySelector('.switch').addEventListener('click', (e) => {
+  const button = e.target.closest('[data-layout]')
+  if (!button) return
+  preferred = button.dataset.layout
+  sessionStorage.setItem(viewKey, preferred)
+  fitLayout()
+  if (!isPhone() && state && !r && !closed && !searching && state.rooms.some((a) => !a.closed)) {
+    go(state.rooms.find((a) => !a.closed).id, false).catch(fail)
+  }
+})
+window.addEventListener('resize', fitLayout)
+fitLayout()
 let config,
   auth = '',
   v = '',
@@ -109,7 +139,7 @@ async function refresh(initial = false) {
     toast('這個瀏覽器沒有此房間，已回到示範列表')
     route()
   }
-  if (initial && !r && !mobile.matches && next.rooms.some((x) => !x.closed)) {
+  if (initial && !r && !isPhone() && next.rooms.some((x) => !x.closed)) {
     r = next.rooms.find((x) => !x.closed).id
     return refresh()
   }
@@ -550,13 +580,7 @@ document.addEventListener('input', (e) => {
   if (e.target.id === 'message') drafts.set(r, e.target.value)
 })
 document.addEventListener('keydown', (e) => {
-  if (
-    e.target.id === 'message' &&
-    e.key === 'Enter' &&
-    !e.shiftKey &&
-    !e.isComposing &&
-    !mobile.matches
-  ) {
+  if (e.target.id === 'message' && e.key === 'Enter' && !e.shiftKey && !e.isComposing && !isPhone()) {
     e.preventDefault()
     $('#compose').requestSubmit()
   }

@@ -6,17 +6,37 @@
     <meta name="theme-color" content="#2f60a2" />
     <title>揪里嗨｜里長聊天室</title>
     <link rel="icon" href="./logo.svg" />
-    <link rel="stylesheet" href="./style.css?v=2" />
+    <link rel="stylesheet" href="./style.css?v=3" />
   </head>
   <body>
-    <div class="demoNote">互動示範 · 資料僅存此瀏覽器，請勿輸入個資</div>
-    <header id="top"></header>
-    <main>
-      <aside id="side"></aside>
-      <section id="chat"><div class="empty">正在載入聊天室…</div></section>
-    </main>
+    <div class="viewbar">
+      <div class="demoNote"><b>互動示範</b><span>資料僅存此瀏覽器，請勿輸入個資</span></div>
+      <div class="switch" role="group" aria-label="顯示模式">
+        <button type="button" data-layout="phone" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="5.5" y="2" width="13" height="20" rx="3" />
+            <path d="M10 18.5h4" /></svg
+          >手機版
+        </button>
+        <button type="button" data-layout="desktop" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="2" y="3.5" width="20" height="13.5" rx="2.5" />
+            <path d="M12 17v4m-4 0h8" /></svg
+          >桌機版
+        </button>
+      </div>
+    </div>
+    <div id="viewport">
+      <div id="layout">
+        <header id="top"></header>
+        <main>
+          <aside id="side"></aside>
+          <section id="chat"><div class="empty">正在載入聊天室…</div></section>
+        </main>
+      </div>
+    </div>
     <dialog id="modal"></dialog>
     <div id="toast" role="status"></div>
-    <script type="module" src="./app.js?v=2"></script>
+    <script type="module" src="./app.js?v=3"></script>
   </body>
 </html>

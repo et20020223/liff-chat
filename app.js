@@ -416,7 +416,7 @@ function members() {
     state.pending
       .map(
         (x) =>
-          `<div class="review"><strong>${esc(x.name)}</strong><small>${esc(x.u)}</small>${button('accept', '核准', 'primary', x.u)}${button('reject', '拒絕', 'danger', x.u)}</div>`,
+          `<div class="review"><span><strong>${esc(x.name)}</strong> · <small>${esc(x.u)}</small></span>${button('accept', '核准', 'primary', x.u)}${button('reject', '拒絕', 'danger', x.u)}</div>`,
       )
       .join('') || '<p>目前沒有待審核的申請。</p>',
   )

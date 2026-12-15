@@ -99,7 +99,6 @@ footer,
 #compose,
 .line,
 .sheethead,
-.review,
 .search,
 .readonly,
 .pair {
@@ -909,14 +908,23 @@ summary {
   padding: 10px 0;
 }
 .review {
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
   gap: 7px;
   padding: 14px 0;
+  overflow-wrap: anywhere;
+}
+.review > strong {
+  grid-column: 1 / -1;
 }
 .review small {
-  width: 100%;
   color: var(--muted);
-  overflow-wrap: anywhere;
+}
+.review button {
+  min-width: 44px;
+  min-height: 44px;
+  white-space: nowrap;
 }
 #toast {
   opacity: 0;

@@ -1,59 +1,22 @@
-import { I, scenery } from './art.js'
+import { I } from './art.js'
 
-// These shortcuts use the same demo rooms as the regular village links.
-const menus = [
-  [
-    '揪生活',
-    '一起愛護家園',
-    '週末淨街行動',
-    'clean',
-    [
-      ['heart', '志工小隊', 'help'],
-      ['people', '里民交流', 'life'],
-      ['pin', '淨街活動', 'clean'],
-    ],
-  ],
-  [
-    '揪好康',
-    '鄰居一起買',
-    '大湖草莓團購',
-    'berry',
-    [
-      ['chat', '里民交流', 'life'],
-      ['poll', '公園票選', 'park'],
-      ['bag', '草莓團購', 'berry'],
-    ],
-  ],
-  [
-    '揪社區',
-    '揪鄰居・聊里事',
-    '里長聊天室',
-    '',
-    [
-      ['bag', '社區團購', 'berry'],
-      ['poll', '里民投票', 'park'],
-      ['chat', '里長聊天室', ''],
-    ],
-  ],
-]
 const steps = [
-  ['打開聊天室', '點下方「揪社區」的<br>「里長聊天室」', '跟里長、鄰居一起聊聊吧！'],
-  ['挑一個話題', '選擇感興趣的房間<br>看看里內大小事', '團購、投票、討論都在這裡'],
-  ['一起來跟團', '點「我要跟團」<br>選好數量再確認', '確認後會自動送出跟團訊息'],
+  ['打開集章地圖', '點擊圖釘或「景點清單」<br>開啟景點小卡', '點下方選單「揪生活」隨時開啟集章地圖'],
+  ['選擇景點', '看看景點介紹<br>挑選想去的地方', '跟著地圖探索條通街區'],
+  ['到站集章', '抵達指定景點後<br>開啟景點小卡集章', '繼續探索下一個景點'],
 ]
-
 function miniPhone(step) {
   const pictures = [
-    '<img src="./logo.svg" alt=""><div class="miniTiles"><i></i><i></i><i></i></div>',
-    ['bag', 'poll', 'chat'].map((icon) => '<span>' + I(icon, 14) + '</span>').join(''),
-    I('bag', 30) + '<b>＋1</b>',
+    '<svg viewBox="0 0 90 136" preserveAspectRatio="none" width="100%" height="100%"><path stroke="#dceeed" stroke-width="9" d="M-5 126L95 26"/><path stroke="#c8d9db" stroke-width="9" d="M-5 39L95 109"/><circle cx="26" cy="26" r="7.5" fill="#09ba87"/><circle cx="70" cy="55" r="8" fill="#ff7410" stroke="white"/><circle cx="43" cy="105" r="8" fill="#387ff9" stroke="white"/></svg>',
+    ['pin', 'pin', 'pin'].map((icon) => '<span>' + I(icon, 14) + '</span>').join(''),
+    I('pin', 30) + '<b>集章</b>',
   ]
   return `<div class="miniPhone" aria-hidden="true"><div>${pictures[step]}</div></div>`
 }
 function guide([headline, text, footer], i) {
   return `<div class="oaCard oaPaper">
     <div class="oaAwning"></div>
-    <span class="oaLabel">里長聊天室怎麼用？</span>
+    <span class="oaLabel">集章地圖怎麼用？</span>
     <div class="oaLesson">${miniPhone(i)}
       <div><span class="oaLabel">STEP ${i + 1}</span><strong>${headline}</strong><div>${text}</div></div>
     </div>
@@ -61,44 +24,45 @@ function guide([headline, text, footer], i) {
   </div>`
 }
 
-const mascots = `<svg class="oaFriends" viewBox="0 0 162 104" aria-hidden="true">
-  <path fill="#ffac16" d="M75 18l-7-16 12 5 5-7 4 19z"/>
-  <g stroke="#fff" stroke-width="3.6" stroke-linejoin="round">
-    <path fill="#2461a3" d="M29 71C-5 55 4 13 49 12c46-2 58 43 24 60q-13 8-30 6L18 87Z"/>
-    <path fill="#ff900c" d="M135 86c37-16 25-60-18-60-46 0-57 47-20 61q11 5 23 4l24 8Z"/>
+const stampMap = `<svg class="oaMap" viewBox="0 0 220 114" aria-hidden="true">
+  <circle cx="185" cy="74" r="32" fill="#fc840b" stroke="white" stroke-width="2"/>
+  <circle cx="185" cy="74" r="18" fill="#ffa100"/>
+  <path d="M179 78q6 6 12 0" stroke="#143362" fill="none" stroke-width="2.8" stroke-linecap="round"/>
+  <circle cx="179" cy="70" r="2.5" fill="#143362"/><circle cx="191" cy="70" r="2.5" fill="#143362"/>
+  <g transform="translate(8 5) rotate(2 80 50)">
+    <rect width="160" height="99" rx="16" fill="white" stroke="#ffda72"/>
+    <rect x="9" y="9" width="142" height="18" rx="6" fill="#eef5ff"/>
+    <text x="80" y="22" text-anchor="middle" font-weight="800" font-size="11" fill="#154c8a">集章地圖</text>
+    <rect x="26" y="32" width="108" height="58" rx="4" fill="#f7f9fb"/>
+    <path d="M41 44L68 66L98 54L119 76" fill="none" stroke="#fb8000" stroke-width="2.5" stroke-dasharray="4 2"/>
+    ${[
+      [41, 44],
+      [68, 66],
+      [98, 54],
+      [119, 76],
+    ]
+      .map(
+        ([x, y], i) =>
+          `<circle cx="${x}" cy="${y}" r="6.2" fill="#ff8000"/><text x="${x}" y="${y + 3.2}" text-anchor="middle" font-weight="800" font-size="9" fill="white">${i + 1}</text>`,
+      )
+      .join('')}
   </g>
-  <g fill="none" stroke-linecap="round" stroke-width="4">
-    <path stroke="#fff" d="M36 39v3m22-3v3M41 52q7 8 14 0"/>
-    <path stroke="#153d6a" d="M98 55q4-6 8 0m13 0q4-6 8 0m-22 10q8 9 16 0"/>
-    <path stroke="#ffad98" stroke-width="5" d="M29 49h4m29 0h4m27 14h4m31 0h4"/>
-  </g>
-  <path fill="#ff695e" d="M116 17C91 7 109-6 114 6c8-12 19 2 2 11"/>
 </svg>`
-
-function panel(index) {
-  const [, subtitle, title, target, tiles] = menus[index]
-  return `<button class="oaHero oaPaper" data-room="${target}" aria-label="開啟${title}">
-    <span class="oaAwning"></span>
-    ${scenery()}${mascots}
-    <span class="oaTitle"><span>${subtitle}</span><strong>${title}</strong>
-      <span class="oaLabel">點我進入 ${I('right', 13)}</span>
+const panel = `<button class="oaHero oaPaper" aria-label="點我看集章地圖" data-guide>
+    <span class="oaAwning"></span>${stampMap}
+    <span class="oaTitle"><b>揪里嗨</b>條通散步<strong>午後藝遊時光</strong>
+      <span class="oaLabel">點我看集章地圖 ▶</span>
     </span>
   </button>
-  <div class="oaTiles">${tiles
-    .map(
-      ([icon, label, room], i) => `
-    <button data-room="${room}" aria-label="${label}">
-      <span>${icon === 'heart' ? '<svg viewBox="0 0 24 24" width="26" fill="currentColor"><path d="M12 21C-9 8 7-3 12 6c5-9 21 2 0 15"/></svg>' : I(icon, 26)}</span>
-      ${label}${i === 2 ? '<small>點我體驗</small>' : ''}
-    </button>`,
-    )
-    .join('')}
+  <div class="oaTiles">
+    <button><span><svg viewBox="0 0 28 28" stroke="white" stroke-width="2.4" fill="none" stroke-linecap="round"><rect x="3.5" y="5" width="21" height="21" rx="4"/><path d="M3.5 12h21M9 2v5m10-5v5"/><circle cx="10" cy="18" r="1.2"/><circle cx="18" cy="18" r="1.2"/></svg></span>精彩活動</button>
+    <button><span><svg viewBox="0 0 28 28" fill="white"><path d="M2 13L14 2l12 11h-3v11h-7v-7h-4v7H5V13Z"/></svg></span>生活服務</button>
+    <button data-room="" aria-label="里長聊天室"><span>${I('chat', 26)}</span>里長聊天室<small>點我體驗</small></button>
   </div>`
-}
 
-export function mountEntry(root, enter) {
+export function mountEntry(root, enter, notify) {
   root.innerHTML = `<div class="oaPhone">
-    <div class="oaStatus" aria-hidden="true"><b>09:41</b><i></i>
+    <div class="oaStatus" aria-hidden="true"><b>23:10 ☾</b><i></i>
       <svg width="65" height="14" viewBox="0 0 65 14" fill="white">
         <path d="M1 12V9h3v3m1 0V7h3v5m1 0V5h3v7m1 0V2h3v10"/>
         <path d="M21 5Q29-2 37 5M24 8Q29 3 34 8M27 11q2-2 4 0" fill="none" stroke="white" stroke-width="2"/>
@@ -112,14 +76,13 @@ export function mountEntry(root, enter) {
       <button aria-label="切換圖文選單" aria-controls="oaMenu" aria-expanded="true"><svg width="20" height="20" viewBox="0 0 20 20"><path stroke="currentColor" stroke-width="1.8" d="M2 4h16M2 10h16M2 16h16"/></svg></button>
     </div>
     <div class="oaFeed"><div class="oaHistory">
-      <div class="oaDate">今天</div>
-      <div class="oaMessage"><span class="oaAvatar">揪里嗨</span><span>歡迎來到幸福里！一起來聊聊吧 👋</span><small>09:40</small></div>
-      <div class="oaMessage"><span class="oaAvatar">揪里嗨</span><div class="oaSlides" tabindex="0" aria-label="聊天室使用教學，可左右滑動">${steps.map(guide).join('')}</div></div>
-      <div class="oaPager">${steps.map((_, i) => `<button aria-label="教學第 ${i + 1} 頁" aria-pressed="${!i}" data-slide="${i}"></button>`).join('')}<small>09:41</small></div>
+      <div class="oaPrevious"><small>09:59</small></div>
+      <div class="oaMessage"><span class="oaAvatar">揪里嗨</span><div class="oaSlides" tabindex="0" aria-label="集章地圖教學，可左右滑動">${steps.map(guide).join('')}</div></div>
+      <div class="oaPager"><small>09:59</small></div>
     </div></div>
     <div id="oaMenu">
-      <div class="oaTabs" role="group" aria-label="圖文選單分類">${menus.map(([name], i) => `<button data-menu="${i}" aria-pressed="${i === 2}">${name}</button>`).join('')}</div>
-      <div class="oaPanel">${panel(2)}</div>
+      <div class="oaTabs" role="group" aria-label="圖文選單分類"><button aria-pressed="true" data-guide>揪生活</button><button>揪好康</button><button>揪社區</button></div>
+      ${panel}
     </div>
     <button class="oaToggle" aria-controls="oaMenu" aria-expanded="true">
       <svg width="20" height="16" viewBox="0 0 20 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1" y="1" width="18" height="14" rx="2"/><path d="M4 5h2m1 0h2m2 0h2m1 0h2M4 8h2m1 0h2m2 0h2m1 0h2M6 11h8"/></svg>
@@ -128,13 +91,6 @@ export function mountEntry(root, enter) {
   </div>`
   const menu = root.querySelector('#oaMenu')
   const slides = root.querySelector('.oaSlides')
-  const dots = root.querySelectorAll('[data-slide]')
-  const tabs = root.querySelectorAll('[data-menu]')
-  const stepWidth = () => slides.children[1].offsetLeft - slides.children[0].offsetLeft
-  slides.addEventListener('scroll', () => {
-    const current = Math.round(slides.scrollLeft / stepWidth())
-    dots.forEach((dot, i) => dot.setAttribute('aria-pressed', String(i === current)))
-  })
   root.addEventListener('click', (event) => {
     const b = event.target.closest('button')
     if (!b) return
@@ -144,13 +100,13 @@ export function mountEntry(root, enter) {
         .querySelectorAll('[aria-controls]')
         .forEach((el) => el.setAttribute('aria-expanded', String(!menu.hidden)))
       root.querySelector('.oaToggle span').textContent = menu.hidden ? '點擊開啟選單' : '點擊關閉選單'
-    } else if (b.dataset.slide !== undefined) {
-      slides.scrollLeft = Number(b.dataset.slide) * stepWidth()
-    } else if (b.dataset.menu !== undefined) {
-      tabs.forEach((tab) => tab.setAttribute('aria-pressed', String(tab === b)))
-      root.querySelector('.oaPanel').innerHTML = panel(Number(b.dataset.menu))
+    } else if (b.hasAttribute('data-guide')) {
+      slides.scrollLeft = 0
+      notify('集章地圖操作請參考上方教學卡')
     } else if (b.dataset.room !== undefined) {
       enter(b.dataset.room)
+    } else {
+      notify('此為圖文選單示範，請點右下角「里長聊天室」')
     }
   })
 }

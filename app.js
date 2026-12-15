@@ -1,4 +1,4 @@
-import { demoAPI } from './demo.js?v=2'
+import { demoAPI } from './demo.js?v=3'
 import { I, badge, avatar, scenery } from './art.js'
 const $ = (s) => document.querySelector(s),
   esc = (x) =>
@@ -59,7 +59,7 @@ let config,
   qty = 1
 const drafts = new Map(),
   types = { buy: '團購', poll: '投票', chat: '討論' },
-  accesses = { public: '全里公開', pin: '密碼加入', invite: '僅限邀請' }
+  accesses = { public: '全里公開', pin: '私密 · 邀請與密碼', invite: '私密 · 僅限邀請' }
 const now = () => Date.now() + clockOffset
 const format = (ms, opt) =>
   new Date(ms).toLocaleString('zh-TW', { timeZone: 'Asia/Taipei', hourCycle: 'h23', ...opt })
@@ -102,13 +102,14 @@ function route(push = false) {
   u.hash = ''
   if (v) u.searchParams.set('v', v)
   if (r) u.searchParams.set('r', r)
+  if (r && invite) u.searchParams.set('invite', invite)
   history[push ? 'pushState' : 'replaceState']({ v, r }, '', u)
 }
-function go(id, push = true) {
+function go(id, push = true, token = '') {
   modal.close()
   r = id
   limit = 60
-  invite = ''
+  invite = token
   previous = ''
   route(push)
   return refresh()
@@ -131,14 +132,20 @@ function village(id, room = '') {
 async function refresh(initial = false) {
   if (!$('#lineEntry').hidden) return
   const n = ++tick
-  let next = await api('state', { limit })
+  let next = await api('state', { limit, token: invite })
   if (n !== tick) return
   clockOffset = next.now - Date.now()
   v = next.v
   if (r && !next.room && next.me.status === 'ok') {
+    toast(
+      state?.room?.id === r && state.room.pending
+        ? '申請未通過或聊天室已封存'
+        : invite
+          ? '邀請已失效，請向里長索取新連結'
+          : '聊天室不存在或尚未取得邀請',
+    )
     r = ''
     invite = ''
-    toast('這個瀏覽器沒有此房間，已回到示範列表')
     route()
   }
   if (initial && !r && !isPhone() && next.rooms.some((x) => !x.closed)) {
@@ -146,6 +153,10 @@ async function refresh(initial = false) {
     return refresh()
   }
   if (next.room) closed = next.room.closed
+  if (invite && (next.room?.allowed || next.room?.pending)) {
+    invite = ''
+    route()
+  }
   const key = JSON.stringify({ ...next, now: Math.floor(next.now / 60000) })
   if (offline) {
     offline = false
@@ -169,7 +180,7 @@ function drawTop() {
  ${button('villages', I('pin', 18) + esc(loc.name) + I('down', 15), 'location')}
  <div class="spacer"></div>
  ${button('shareVillage', I('link', 19) + '分享里連結', 'toplink')}
- ${button('profile', avatar(m.face, m.name) + '<span class="username">' + esc(m.name) + '</span>' + (m.chief ? '<b class="chief">里長</b>' : '') + I('down', 15) + (state.pending?.length ? '<i class="dot"></i>' : ''), 'profile')}
+ ${button('profile', avatar(m.face, m.name) + '<span class="username">' + esc(m.name) + '</span>' + (m.chief ? '<b class="chief">里長</b>' : '') + I('down', 15) + (state.pending?.length || state.roomRequests?.length ? '<i class="dot"></i>' : ''), 'profile')}
  </div>`
 }
 function drawSide() {
@@ -181,7 +192,7 @@ function drawSide() {
  ${searching ? `<div class="search"><input type="search" id="filter" placeholder="搜尋聊天室名稱" value="${esc(query)}">${icon('search', 'close', '結束搜尋')}</div>` : ''}
  <nav>${[false, true].map((k) => button(k ? 'past' : 'current', (k ? '已封存' : '進行中') + '<span>' + state.rooms.filter((x) => x.closed === k).length + '</span>', k === closed ? 'active' : '')).join('')}</nav>
  <div class="rooms"></div>
- <footer>${m.chief ? button('members', I('people', 20) + '入里申請' + (state.pending?.length ? ' (' + state.pending.length + ')' : '')) : button('shareVillage', I('link', 18) + '分享里連結')}</footer>`
+ <footer>${m.chief ? button('members', I('people', 19) + '入里申請' + (state.pending?.length ? ' (' + state.pending.length + ')' : '')) + button('roomReviews', I('lock', 18) + '入房審核' + (state.roomRequests?.length ? ' (' + state.roomRequests.length + ')' : '')) : button('redeem', I('lock', 17) + '輸入邀請碼') + button('shareVillage', I('link', 18) + '分享里連結')}</footer>`
   drawList()
   $('.rooms').scrollTop = pos
   if (focus) {
@@ -201,7 +212,7 @@ function drawList() {
           'room',
           badge(a.icon) +
             `<div class="roomcopy"><div class="row"><strong>${esc(a.title)}</strong>${a.access !== 'public' ? I('lock', 15) : ''}<time>${when(t)}</time></div>
- <div class="preview">${!a.allowed ? accesses[a.access] + ' · 私密聊天室' : esc(a.last?.body || '來聊聊吧！')}</div>
+ <div class="preview">${!a.allowed ? (a.pending ? '已申請 · 等待里長審核' : '已受邀 · 點此申請加入') : esc(a.last?.body || '來聊聊吧！')}</div>
  <div class="meta">${tag(a.kind)}${a.allowed ? I('people', 14) + a.people : ''}${a.ends ? '<span class="end">' + I('clock', 13) + (a.closed ? day(a.ends) + ' 封存' : left(a.ends)) + '</span>' : ''}</div></div>`,
           'room ' + (r === a.id ? 'selected' : ''),
           a.id,
@@ -244,22 +255,27 @@ function drawChat(old) {
     el = $('#message'),
     focus = el && document.activeElement === el
   const head = `<div class="roomhead">${icon('back', 'back', '返回聊天室列表', 'mobile')}<div class="roomtitle"><div class="row"><h2>${esc(a.title)}</h2>${a.access !== 'public' ? I('lock', 16) : ''}</div><div class="sub">${a.allowed ? I('people', 15) + a.people + ' 人<span>·</span>' : ''}${accesses[a.access]}${a.closed ? ' · 已封存' : ''}</div></div>
- ${a.allowed && !a.closed && (a.access !== 'invite' || m.chief) ? button('share', I('adduser', 19) + '邀請', 'invite') : ''}
+ ${a.allowed && !a.closed && (a.access === 'public' || m.chief) ? button('share', I('adduser', 19) + '邀請', 'invite') : ''}
  ${a.allowed ? icon('more', 'more', '聊天室選單') : ''}</div>`
   if (!a.allowed) {
-    if (old?.room?.id === a.id && $('#join') && !a.closed) return
+    if (a.pending) {
+      chat.innerHTML =
+        head +
+        empty(
+          '等待里長審核',
+          '已送出入房申請。核准後會自動開啟聊天室，也可以先回列表。',
+          button('back', '返回列表', 'primary'),
+        )
+      return
+    }
+    if (old?.room?.id === a.id && $('#join')) return
     chat.innerHTML =
       head +
       empty(
-        a.closed ? '已封存的私密聊天室' : '私密聊天室',
-        a.closed
-          ? '只有原成員能閱讀紀錄。'
-          : a.access === 'pin'
-            ? '請輸入里長提供的密碼。'
-            : '需要里長提供的一次性邀請碼。',
-        a.closed
-          ? ''
-          : `<form id="join"><input name="code" type="${a.access === 'pin' ? 'password' : 'text'}" required placeholder="${a.access === 'pin' ? '聊天室密碼' : '一次性邀請碼'}" value="${esc(invite)}">${submit('加入聊天室')}</form>`,
+        '收到私密聊天室邀請',
+        (a.access === 'pin' ? '請輸入里長提供的密碼。' : '') +
+          '送出申請後，需經里長核准才能閱讀和發言。',
+        `<form id="join">${a.access === 'pin' ? '<input name="pin" type="password" aria-label="聊天室密碼" placeholder="聊天室密碼" required maxlength="64" autocomplete="off">' : ''}${submit('申請加入聊天室')}</form>`,
       )
     return
   }
@@ -339,11 +355,11 @@ function create() {
  ${field('聊天室名稱', '<input name="title" placeholder="例如：週末社區野餐" required maxlength="36">')}
  ${field('置頂說明', '<textarea name="details" rows="2" placeholder="活動內容、取貨地點或投票說明" maxlength="400"></textarea>')}
  <div id="extra"></div>
- ${field('加入方式', '<select name="access"><option value="public">全里公開</option><option value="pin">密碼加入</option><option value="invite">僅限里長邀請（一次性邀請碼）</option></select>')}
+ ${field('加入方式', '<select name="access"><option value="public">全里公開</option><option value="invite">私密（邀請＋里長審核）</option><option value="pin">私密（邀請＋密碼＋里長審核）</option></select>')}
  <div id="secret"></div>
  ${field('自動封存時間（台灣時間）', '<select name="duration"><option value="">不限時間</option><option value="24">24 小時後</option><option value="72">3 天後</option><option value="168">7 天後</option><option value="custom">指定日期與時間</option></select>')}
  <div id="deadline"></div>
- <p class="hint">封存後保留討論與統計，成員只能閱讀。私密房的名稱仍會顯示在列表。</p>
+ <p class="hint">封存後保留討論與統計，成員只能閱讀。私密房只對里長、受邀者和成員顯示。里長核准後才能進入。</p>
  ${submit('建立聊天室')}</form>`,
   )
 }
@@ -375,11 +391,23 @@ function share(code = '', villageOnly = false) {
   sheet(
     code ? '一次性邀請' : '分享' + (villageOnly ? '里連結' : '聊天室'),
     `
- <p>${code ? '限一位已核准的里民使用，24 小時內有效，封存時失效。請私下傳送。' : '可分享示範網址。不同裝置的訊息及操作不會同步。'}</p>
+ <p>${code ? '請私下傳給一位本里里民。邀請於 24 小時後或封存時失效。對方申請後，請到「入房審核」核對身分。' : '可分享示範網址。不同裝置的訊息及操作不會同步。'}</p>
+ ${code && state.room?.access==='pin' ? '<p class="hint">這間房另有密碼，請將密碼分開告知受邀者。</p>' : ''}
  ${field('連結', '<input id="url" readonly value="' + esc(url.href) + '">')}
  ${button('copy', I('link') + '複製連結', 'primary wide', 'url')}
- ${code ? field('也可以只傳邀請碼', '<input id="token" readonly value="' + esc(code) + '">') + button('copy', '複製邀請碼', 'wide', 'token') : ''}
+ ${code ? field('或讓里民在列表下方輸入邀請碼', '<input id="token" readonly value="' + esc(code) + '">') + button('copy', '複製邀請碼', 'wide', 'token') : ''}
  ${config.demo ? '<p class="hint">自行建立的房間和邀請碼只適用同一個瀏覽器，其他裝置各有獨立資料。</p>' : ''}`,
+  )
+}
+function roomReviews() {
+  sheet(
+    '入房審核',
+    state.roomRequests
+      .map(
+        (x) =>
+          `<div class="review"><strong>${esc(x.title)}</strong><small>${esc(x.name)} · ${esc(x.u)}</small>${button('approveRoom', '核准', 'primary', x.id)}${button('rejectRoom', '拒絕', 'danger', x.id)}</div>`,
+      )
+      .join('') || '<p>目前沒有待審核的入房申請。</p>',
   )
 }
 function members() {
@@ -421,7 +449,7 @@ async function click(a, x) {
       searching = false
       return go('')
     case 'room':
-      return go(x)
+      return go(x, true, x === r ? invite : '')
     case 'close':
       return modal.close()
     case 'current':
@@ -462,7 +490,7 @@ async function click(a, x) {
       return sheet(
         config.demo ? '切換示範身分' : '我的帳號',
         config.demo
-          ? `<p class="hint">目前使用虛構資料。幸福里的密碼房可用 168888 加入。申請入里可選「新里民」。</p>${config.roster.map(([id, name, f]) => button('user', avatar(f, name) + esc(name) + ' · ' + (id === 'chief' ? '幸福里里長' : id === 'chief2' ? '陽光里里長' : id === 'new' ? '新里民' : '里民') + '<span class="spacer"></span>' + (id === auth ? I('check') : ''), 'item', id)).join('')}${item('shareVillage', 'link', '分享里連結')}${button('reset', '重設示範資料', 'wide danger')}`
+          ? `<p class="hint">目前使用虛構資料。私密房需受邀並通過里長審核。申請入里可選「新里民」。</p>${config.roster.map(([id, name, f]) => button('user', avatar(f, name) + esc(name) + ' · ' + (id === 'chief' ? '幸福里里長' : id === 'chief2' ? '陽光里里長' : id === 'new' ? '新里民' : '里民') + '<span class="spacer"></span>' + (id === auth ? I('check') : ''), 'item', id)).join('')}${item('shareVillage', 'link', '分享里連結')}${button('reset', '重設示範資料', 'wide danger')}`
           : '<h3>' +
               esc(m.name) +
               '</h3>' +
@@ -470,6 +498,10 @@ async function click(a, x) {
               item('shareVillage', 'link', '分享里連結'),
       )
     case 'user':
+      if (invite) {
+        invite = ''
+        route()
+      }
       sessionStorage.liffChatPersona = auth = x
       modal.close()
       drafts.clear()
@@ -477,6 +509,23 @@ async function click(a, x) {
       previous = ''
       chat.innerHTML = side.innerHTML = ''
       return refresh()
+    case 'redeem':
+      return sheet(
+        '輸入邀請碼',
+        `<form id="redeem">${field('里長提供的一次性邀請碼', '<input name="token" required maxlength="100" placeholder="貼上邀請碼" autocomplete="off">')}<p class="hint">請確認已切換到受邀的里。核准前無法閱讀或傳送訊息。</p>${submit('查看邀請')}</form>`,
+      )
+    case 'roomReviews':
+      await refresh()
+      if (!state?.me.chief) return
+      return roomReviews()
+    case 'approveRoom':
+    case 'rejectRoom':
+      await update(
+        'reviewRoom',
+        { request: x, accept: a === 'approveRoom' },
+        a === 'approveRoom' ? '已核准入房' : '已拒絕申請',
+      )
+      return roomReviews()
     case 'members':
       return members()
     case 'accept':
@@ -488,7 +537,7 @@ async function click(a, x) {
     case 'shareVillage':
       return share('', true)
     case 'share':
-      return share(A.access === 'invite' ? (await api('invite')).token : '')
+      return share(A.access !== 'public' ? (await api('invite')).token : '')
     case 'copy': {
       const input = $('#' + x)
       input.select()
@@ -508,9 +557,12 @@ async function click(a, x) {
       return sheet(
         '聊天室選單',
         item('detail', 'info', '活動詳情與結果') +
-          (A.closed || (!m.chief && A.access === 'invite')
+          (A.closed || (!m.chief && A.access !== 'public')
             ? ''
-            : item('share', 'adduser', A.access === 'invite' ? '產生一次性邀請' : '分享聊天室')) +
+            : item('share', 'adduser', A.access !== 'public' ? '產生一次性邀請' : '分享聊天室')) +
+          (m.chief && !A.closed && A.access !== 'public'
+            ? item('roomReviews', 'lock', '入房審核')
+            : '') +
           (m.chief && !A.closed ? item('archive', 'archive', '提前封存') : ''),
       )
     case 'archive':
@@ -651,10 +703,13 @@ async function submitForm(f) {
     await refresh()
     if ($('.messages')) $('.messages').scrollTop = $('.messages').scrollHeight
   }
+  if (f.id === 'redeem') {
+    const token = b.token.trim()
+    const { id } = await api('resolveInvite', { token })
+    return go(id, true, token)
+  }
   if (f.id === 'join') {
-    await update('join', { pin: b.code, token: b.code }, '已加入聊天室')
-    invite = ''
-    route()
+    await update('join', { pin: b.pin, token: invite }, '申請已送出，請等待里長審核')
   }
   if (f.id === 'archive') {
     await update('archive', b, '已封存聊天室')
@@ -685,11 +740,15 @@ function showEntry(visible) {
   fitLayout()
 }
 async function setupEntry() {
-  const { mountEntry } = await import('./entry.js?v=1')
-  mountEntry($('#lineEntry'), (room) => {
-    showEntry(false)
-    village('happy', room).catch(fail)
-  })
+  const { mountEntry } = await import('./entry.js?v=2')
+  mountEntry(
+    $('#lineEntry'),
+    (room) => {
+      showEntry(false)
+      village('happy', room).catch(fail)
+    },
+    toast,
+  )
   const back = $('#menuBack')
   back.innerHTML = I('back', 16) + '圖文選單'
   back.addEventListener('click', () => {
@@ -717,9 +776,9 @@ window.addEventListener('popstate', () => {
 })
 async function boot() {
   config = await api('config')
-  auth = new URLSearchParams(location.search).has('invite')
-    ? 'lin'
-    : sessionStorage.liffChatPersona || 'chief'
+  auth = sessionStorage.liffChatPersona || 'chief'
+  if (new URLSearchParams(location.search).has('invite') && auth === 'chief') auth = 'lin'
+  sessionStorage.liffChatPersona = auth
   if (config.demo) await setupEntry()
   readRoute()
   await refresh(true)

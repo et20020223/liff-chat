@@ -223,6 +223,11 @@ async function execute(path, u, b) {
   const room = db.rooms.find((a) => a.v === v && a.id === b.r)
   const can = (a) => chief || a.access === 'public' || !!a.entries[u]
   const closed = (a) => !!a.ends && a.ends <= now
+  const hasInvitation = (a) =>
+    a.v === v &&
+    a.access !== 'public' &&
+    !closed(a) &&
+    a.invites.some((t) => t.token === b.token?.trim() && t.expires > now)
   function info(a, full = false) {
     const {
       id,
@@ -240,7 +245,11 @@ async function execute(path, u, b) {
       messages,
     } = a
     const data = { id, title, icon, access, kind, ends, created, closed: closed(a), allowed: can(a) }
-    if (!can(a)) return data
+    if (!can(a)) {
+      if (closed(a)) return null
+      const pending = !!a.requests?.[u]
+      return pending || (a.id === b.r && hasInvitation(a)) ? { ...data, pending } : null
+    }
     const members = Object.values(entries)
     Object.assign(data, {
       price,
@@ -274,6 +283,7 @@ async function execute(path, u, b) {
         ? db.rooms
             .filter((a) => a.v === v)
             .map((a) => info(a))
+            .filter(Boolean)
             .sort((a, b) => (b.last?.sent || b.created) - (a.last?.sent || a.created))
         : []
     return {
@@ -282,6 +292,18 @@ async function execute(path, u, b) {
       v,
       villages,
       rooms,
+      roomRequests: chief
+        ? db.rooms
+            .filter((a) => a.v === v && !closed(a))
+            .flatMap((a) =>
+              Object.entries(a.requests || {}).map(([user, id]) => ({
+                id,
+                u: user,
+                title: a.title,
+                name: users[user].name,
+              })),
+            )
+        : [],
       pending: chief && db.requests[v] === 'pending' ? [{ u: 'new', name: users.new.name }] : [],
       room: room && status === 'ok' ? info(room, true) : null,
     }
@@ -294,6 +316,24 @@ async function execute(path, u, b) {
     return {}
   }
   check(status === 'ok', '請先申請加入本里')
+  if (path === 'resolveInvite') {
+    const target = db.rooms.find(hasInvitation)
+    check(target, '邀請碼無效、已使用或已逾期，請確認里別')
+    return { id: target.id }
+  }
+  if (path === 'reviewRoom') {
+    admin()
+    check(typeof b.accept === 'boolean', '請選擇審核結果')
+    const target = db.rooms.find(
+      (a) => a.v === v && !closed(a) && Object.values(a.requests || {}).includes(b.request),
+    )
+    check(target, '申請不存在、已處理或聊天室已封存')
+    const user = Object.keys(target.requests).find((k) => target.requests[k] === b.request)
+    delete target.requests[user]
+    if (b.accept) target.entries[user] = { qty: 0 }
+    save(db)
+    return {}
+  }
   if (path === 'review') {
     admin()
     db.requests[v] = b.accept ? 'ok' : 'denied'
@@ -349,6 +389,7 @@ async function execute(path, u, b) {
   }
   if (path === 'invite') {
     admin()
+    check(room.access !== 'public', '此房間不需要邀請碼')
     const token = crypto.randomUUID(),
       expires = Math.min(room.ends || Infinity, now + 24 * hour)
     room.invites = room.invites.filter((t) => t.expires > now)
@@ -358,12 +399,16 @@ async function execute(path, u, b) {
   }
   if (!can(room)) {
     check(path === 'join', '請先加入聊天室')
+    check(!room.requests?.[u], '已送出申請，請等待審核')
+    check(hasInvitation(room), '邀請碼無效、已使用或已逾期')
     if (room.access === 'pin') check((await secret(room.id, b.pin)) === room.secret, '密碼不正確')
-    else {
-      const index = room.invites.findIndex((t) => t.token === b.token.trim() && t.expires > now)
-      check(index >= 0, '邀請碼已失效或已使用')
-      room.invites.splice(index, 1)
-    }
+    const index = room.invites.findIndex((t) => t.token === b.token.trim() && t.expires > Date.now())
+    check(index >= 0, '邀請碼已失效')
+    room.invites.splice(index, 1)
+    room.requests ??= {}
+    room.requests[u] = crypto.randomUUID()
+    save(db)
+    return { pending: true }
   }
   const entry = (room.entries[u] ??= { qty: 0 })
   if (path === 'send') room.messages.push({ id: ++db.seq, u, body: b.body.trim(), sent: now })
